@@ -1,6 +1,6 @@
 import base64
 logo = base64.b64encode(open('logo.webp','rb').read()).decode()
-js = '\n'.join(open('src/'+f).read() for f in ['data.js','art.js','game.js','story.js','shop.js'])
+js = '\n'.join(open('src/'+f).read() for f in ['data.js','art.js','game.js','music.js','story.js','shop.js'])
 open('bundle.js','w').write(js)
 FS_JS = r'''// On phones, ask for full screen on the first tap (Android and iPad allow it; iPhone uses Add to Home Screen instead).
 (function () {

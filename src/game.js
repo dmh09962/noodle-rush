@@ -46,7 +46,7 @@ function freshSave() {
   return { chef: null, day: 1, bank: 0, friends: {}, seen: {}, looks: {}, owned: {}, nextUid: 10,
     decor: DEFAULT_DECOR.map((d, i) => ({ uid: i + 1, ...d, placed: true })), room: { wall: 'cream', floor: 'terracotta', cloth: 'red' },
     tables: DEFAULT_TABLES.map(t => ({ ...t })), pantry: START_PANTRY, upgrades: {}, buzz: [], paper: null, criticDay: 3, lastDay: null,
-    streak: 0, dotd: null, unlockSeen: 1, renov: 0, boost: null, market: null, marketSeen: 0, muted: false, feedbackAsked: false, feedbackAskedReal: false, feedback: {},
+    streak: 0, dotd: null, unlockSeen: 1, renov: 0, boost: null, market: null, marketSeen: 0, muted: false, music: true, feedbackAsked: false, feedbackAskedReal: false, feedback: {},
     garden: { beds: Array.from({ length: GARDEN_START }, () => ({ crop: null })) }, fresh: { basil: 0, parsley: 0, tomato: 0, garlic: 0 },
     visit: { last: null, streak: 0, best: 0, cover: null }, mail: null, lettersRead: [], daily: null,
     stats: { firstPlay: Date.now(), sessions: 0, playSec: 0, daysStarted: 0, daysFinished: 0, history: [], realDays: [], planted: 0, harvested: 0, watered: 0, dailies: 0, letters: 0, freshUsed: 0 } };
@@ -626,6 +626,7 @@ class TitleScene extends Phaser.Scene {
   constructor() { super('title'); }
   preload() { if (!this.textures.exists('logo')) this.load.image('logo', window.NOODLE_LOGO); }
   create() {
+    Music.set('calm');
     if (window.NR_READY) window.NR_READY();
     this.menu = null;
     this.cameras.main.setBackgroundColor(COL.basil);
@@ -665,7 +666,10 @@ class TitleScene extends Phaser.Scene {
     c.add(this.add.rectangle(0, 0, W, H, 0x000000, 0.55).setOrigin(0).setInteractive().on('pointerdown', close));
     const rows = [];
     if (SAVE.chef) rows.push(['Watch the story', () => { this.registry.set('storyReplay', true); this.scene.start('story'); }]);
-    rows.push([SAVE.muted ? 'Sound: off' : 'Sound: on', b => { SAVE.muted = !SAVE.muted; writeSave(); b.setLabel(SAVE.muted ? 'Sound: off' : 'Sound: on'); }]);
+    let sb, mb;
+    const relabel = () => { sb.setLabel(soundLabel()); mb.setLabel(musicLabel()); };
+    rows.push([soundLabel(), b => { toggleSound(); relabel(); }]);
+    rows.push([musicLabel(), b => { toggleMusic(); relabel(); }]);
     rows.push(['Send feedback', () => { close(); if (window.openFeedback) window.openFeedback(); }]);
     let armed = false;
     if (SAVE.chef) rows.push(['Start over', b => {
@@ -677,8 +681,8 @@ class TitleScene extends Phaser.Scene {
     g.fillStyle(0x000000, 0.3).fillRoundedRect(x0 + 5, y0 + 7, pw, ph, 22).fillStyle(0xfff6dc, 1).fillRoundedRect(x0, y0, pw, ph, 22).lineStyle(4, COL.ink, 1).strokeRoundedRect(x0, y0, pw, ph, 22);
     c.add([g, this.add.zone(x0, y0, pw, ph).setOrigin(0).setInteractive()]);
     c.add(this.add.text(W / 2, y0 + 40, 'Menu', { fontFamily: FD, fontSize: '32px', fontStyle: '800', color: '#b8322a' }).setOrigin(0.5));
-    rows.forEach(([label, cb, fill], i) => { const b = makeButton(this, W / 2, y0 + 102 + i * 66, 300, 52, label, () => cb(b), { fill: fill ?? COL.basilMid, size: 21 }); c.add(b); });
-    c.add(this.add.text(W / 2, y0 + ph - 26, 'Noodle Rush · version 11 · Esc pauses the game', { fontFamily: FB, fontSize: '14px', fontStyle: '700', color: '#8a7a5a' }).setOrigin(0.5));
+    rows.forEach(([label, cb, fill], i) => { const b = makeButton(this, W / 2, y0 + 102 + i * 66, 300, 52, label, () => cb(b), { fill: fill ?? COL.basilMid, size: 21 }); c.add(b); if (/^Sound/.test(label)) sb = b; if (/^Music/.test(label)) mb = b; });
+    c.add(this.add.text(W / 2, y0 + ph - 26, 'Noodle Rush · version 12 · Esc pauses the game', { fontFamily: FB, fontSize: '14px', fontStyle: '700', color: '#8a7a5a' }).setOrigin(0.5));
     c.add(makeButton(this, x0 + pw - 30, y0 + 30, 40, 40, '✕', close, { fill: COL.tomato, size: 20 }));
   }
 }
@@ -687,6 +691,7 @@ class TitleScene extends Phaser.Scene {
 class ChefScene extends Phaser.Scene {
   constructor() { super('chef'); }
   create() {
+    Music.set('calm');
     this.cameras.main.setBackgroundColor(COL.basil);
     this.add.text(W / 2, 46, 'Choose your chef', { fontFamily: FD, fontSize: '44px', fontStyle: '800', color: '#f6c453' }).setOrigin(0.5);
     this.add.text(W / 2, 88, 'Pick who runs the shop. You can change hair, hats and outfits in the morning shop.', { fontFamily: FB, fontSize: '18px', fontStyle: '700', color: '#cfe3c9' }).setOrigin(0.5);
@@ -737,6 +742,7 @@ class GameScene extends Phaser.Scene {
   constructor() { super('game'); }
 
   create() {
+    Music.set('busy');
     this.overlays = 0;
     this.daily = !!this.registry.get('daily'); this.registry.set('daily', false);
     this.dailyDate = todayKey();
@@ -867,7 +873,7 @@ class GameScene extends Phaser.Scene {
     this.hudBtns = this.add.graphics();
     const icon = (x, cb) => { const z = this.add.zone(x, 25, 36, 36).setInteractive({ useHandCursor: true }); z.on('pointerdown', cb); return z; };
     icon(1012, () => { if (this.pauseC) this.closePause(); else this.openPause(); });
-    icon(1054, () => { SAVE.muted = !SAVE.muted; writeSave(); this.drawHudBtns(); if (this.pauseC) this.pauseC.refreshSound(); });
+    icon(1054, () => { toggleSound(); this.drawHudBtns(); if (this.pauseC) this.pauseC.refreshSound(); });
     this.drawHudBtns();
     this.hudTips = this.add.text(W - 18, 25, '', { fontFamily: FD, fontSize: '24px', fontStyle: '800', color: '#f6c453' }).setOrigin(1, 0.5);
   }
@@ -1923,19 +1929,20 @@ class GameScene extends Phaser.Scene {
   openPause() {
     const G = this.G;
     if (this.pauseC || G.ended) return;
-    const c = this.pauseC = this.overlay(460, 420);
-    c.add(this.add.text(W / 2, H / 2 - 168, 'Paused', { fontFamily: FD, fontSize: '40px', fontStyle: '800', color: '#2b1a10' }).setOrigin(0.5));
-    c.add(makeButton(this, W / 2, H / 2 - 92, 300, 56, 'Resume', () => this.closePause(), { size: 24 }));
-    const snd = makeButton(this, W / 2, H / 2 - 22, 300, 50, '', () => { SAVE.muted = !SAVE.muted; writeSave(); this.drawHudBtns(); c.refreshSound(); }, { fill: COL.basilMid, size: 20 });
-    c.refreshSound = () => snd.setLabel(SAVE.muted ? 'Sound: off' : 'Sound: on');
-    c.refreshSound(); c.add(snd);
-    c.add(makeButton(this, W / 2, H / 2 + 42, 300, 50, 'Send feedback', () => { if (window.openFeedback) window.openFeedback(); }, { fill: COL.basilMid, size: 20 }));
-    const quit = makeButton(this, W / 2, H / 2 + 106, 300, 50, 'Quit to title', () => {
+    const c = this.pauseC = this.overlay(460, 484);
+    c.add(this.add.text(W / 2, H / 2 - 200, 'Paused', { fontFamily: FD, fontSize: '40px', fontStyle: '800', color: '#2b1a10' }).setOrigin(0.5));
+    c.add(makeButton(this, W / 2, H / 2 - 124, 300, 56, 'Resume', () => this.closePause(), { size: 24 }));
+    const snd = makeButton(this, W / 2, H / 2 - 54, 300, 50, '', () => { toggleSound(); this.drawHudBtns(); c.refreshSound(); }, { fill: COL.basilMid, size: 20 });
+    const mus = makeButton(this, W / 2, H / 2 + 10, 300, 50, '', () => { toggleMusic(); this.drawHudBtns(); c.refreshSound(); }, { fill: COL.basilMid, size: 20 });
+    c.refreshSound = () => { snd.setLabel(soundLabel()); mus.setLabel(musicLabel()); };
+    c.refreshSound(); c.add([snd, mus]);
+    c.add(makeButton(this, W / 2, H / 2 + 74, 300, 50, 'Send feedback', () => { if (window.openFeedback) window.openFeedback(); }, { fill: COL.basilMid, size: 20 }));
+    const quit = makeButton(this, W / 2, H / 2 + 138, 300, 50, 'Quit to title', () => {
       if (!quit.armed) { quit.armed = true; quit.setLabel('Quit? Today restarts'); return; }
       this.scene.start('title');
     }, { fill: COL.steelDark, size: 20 });
     c.add(quit);
-    c.add(this.add.text(W / 2, H / 2 + 160, 'Esc or P to pause and resume', { fontFamily: FB, fontSize: '14px', fontStyle: '700', color: '#7d4a26' }).setOrigin(0.5));
+    c.add(this.add.text(W / 2, H / 2 + 192, 'Esc or P to pause and resume', { fontFamily: FB, fontSize: '14px', fontStyle: '700', color: '#7d4a26' }).setOrigin(0.5));
   }
 
   closePause() { if (!this.pauseC) return; const c = this.pauseC; this.pauseC = null; this.closeOverlay(c); }

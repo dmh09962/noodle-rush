@@ -94,6 +94,7 @@ class MorningScene extends Phaser.Scene {
   constructor() { super('morning'); }
 
   create() {
+    Music.set('calm');
     if (!SAVE.chef) { this.scene.start('chef'); return; }
     this.chef = CHEFS.find(c => c.id === SAVE.chef) || CHEFS[0];
     this.day = SAVE.day || 1; this.rch = null;
@@ -927,6 +928,7 @@ class MorningScene extends Phaser.Scene {
 class DecorateScene extends Phaser.Scene {
   constructor() { super('decorate'); }
   create() {
+    Music.set('calm');
     this.cameras.main.setBackgroundColor(COL.basil);
     const c = this.add.container(0, 0);
     const R = this.R = buildRoom(this, c);
@@ -1034,6 +1036,7 @@ const growText = mins => mins < 60 ? `${mins} minutes` : `${mins / 60} hour${min
 class GardenScene extends Phaser.Scene {
   constructor() { super('garden'); }
   create() {
+    Music.set('calm');
     this.cameras.main.setBackgroundColor(COL.basil);
     this.add.image(0, 92, tex(this, 'garden_bg', gardenCanvas)).setOrigin(0, 0).setScale(1 / 1.5);
     const hg = this.add.graphics();
@@ -1271,7 +1274,7 @@ function feedbackReport(f) {
   const recent = (st.history || []).slice(-5).map(h => `D${h.day}: ${h.served}/${h.crowd} served, ${h.left} left, ${h.avg}★, ${money(h.tips)} tips, special ${h.dotd}`);
   const dev = `${/iPhone|iPad|Android/i.test(navigator.userAgent) ? 'phone/tablet' : 'computer'}, ${window.innerWidth}x${window.innerHeight}`;
   const rd = st.realDays || [], v = SAVE.visit || {}, dl = SAVE.daily;
-  return ['Noodle Rush feedback (v11)',
+  return ['Noodle Rush feedback (v12)',
     `Fun: ${f.fun || '?'}/5 · Keep playing: ${f.again || '?'}`,
     `Liked: ${(f.liked || '').trim() || '-'}`,
     `Confusing or annoying: ${(f.confusing || '').trim() || '-'}`,
