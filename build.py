@@ -26,6 +26,7 @@ html = f'''<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Noodle Rush · a cozy pasta cooking game</title>
+<meta name="claude:search" content="Noodle Rush, a cartoon pasta restaurant cooking game in the style of time management diner games. The player takes orders, rolls dough, boils pasta, adds sauce and toppings, serves customers, and grows a small Italian shop with decorations, a garden and upgrades. Green, red and cream storybook look with Italian background music.">
 <meta name="description" content="{DESC}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Noodle Rush">
