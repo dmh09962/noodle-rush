@@ -2548,7 +2548,7 @@ class TitleScene extends Phaser.Scene {
   constructor() { super('title'); }
   preload() { if (!this.textures.exists('logo')) this.load.image('logo', window.NOODLE_LOGO); }
   create() {
-    Music.set('calm');
+    Music.set(true);
     if (window.NR_READY) window.NR_READY();
     this.menu = null;
     this.cameras.main.setBackgroundColor(COL.basil);
@@ -2613,7 +2613,7 @@ class TitleScene extends Phaser.Scene {
 class ChefScene extends Phaser.Scene {
   constructor() { super('chef'); }
   create() {
-    Music.set('calm');
+    Music.set(true);
     this.cameras.main.setBackgroundColor(COL.basil);
     this.add.text(W / 2, 46, 'Choose your chef', { fontFamily: FD, fontSize: '44px', fontStyle: '800', color: '#f6c453' }).setOrigin(0.5);
     this.add.text(W / 2, 88, 'Pick who runs the shop. You can change hair, hats and outfits in the morning shop.', { fontFamily: FB, fontSize: '18px', fontStyle: '700', color: '#cfe3c9' }).setOrigin(0.5);
@@ -2664,7 +2664,7 @@ class GameScene extends Phaser.Scene {
   constructor() { super('game'); }
 
   create() {
-    Music.set('busy');
+    Music.set(true);
     this.overlays = 0;
     this.daily = !!this.registry.get('daily'); this.registry.set('daily', false);
     this.dailyDate = todayKey();
@@ -4411,29 +4411,9 @@ class GameScene extends Phaser.Scene {
 }
 
 // ---------- Noodle Rush: background music ----------
-// Three old Italian tunes, all in the public domain, played live by a little band built from Web Audio:
-// a mandolin, an accordion, an upright bass and a tambourine. Nothing is downloaded.
-//   Tarantella Napoletana (traditional) and Funiculi, Funicula (Luigi Denza, 1880) while the shop is open;
-//   Santa Lucia (Teodoro Cottrau, 1849) on the title screen, in the morning and in the garden.
+// Santa Lucia (Teodoro Cottrau, 1849, public domain), played live by a little band built from Web Audio:
+// a mandolin, an accordion and an upright bass. Nothing is downloaded.
 // Melody tokens are note:length, chords are name:length, both counted in eighth notes. R is a rest, + adds a harmony note.
-const TARANTELLA = {
-  A: { mel: 'A5:2 A5:1 E5:2 E5:1 A5:2 A5:1 E5:2 E5:1 E5:2 E5:1 F5:2 F5:1 F5:1 G5:1 F5:1 F5:2 E5:1 E5:1 F5:1 E5:1 E5:2 D5:1 D5:1 E5:1 D5:1 D5:2 C5:1 C5:1 D5:1 C5:1 C5:2 B4:1 C5:2 B4:1 A4:2 R:1',
-    harm: 'Am Am Am Am Am Dm Dm Am Am E7 E7 Am Am E7 E7 Am' },
-  B: { mel: 'A4:2 B4:1 C5:1 B4:1 C5:1 D5:1 C5:1 B4:1 C5:1 B4:1 C5:1 D5:1 C5:1 B4:1 C5:1 B4:1 A4:1 G#4:1 A4:1 B4:1 A4:2 R:1 A4:2 B4:1 C5:1 B4:1 C5:1 D5:1 C5:1 D5:1 E5:1 D5:1 E5:1 F5:1 E5:1 D5:1 C5:1 B4:1 A4:1 G#4:1 A4:1 B4:1 A4:2 R:1',
-    harm: 'Am Am Dm Am Dm Am E7 Am Am Am Dm Am Dm Am E7 Am' },
-  C: { mel: 'G4:1 A4:1 B4:1 C5:1 B4:1 C5:1 E5:1 C5:1 E5:1 G5:2 G5:1 A5:1 G5:1 R:1 G5:2 F5:1 F5:1 G5:1 F5:1 F5:2 E5:1 G4:1 A4:1 B4:1 C5:1 B4:1 C5:1 E5:1 C5:1 E5:1 G5:2 G5:1 G5:1 F#5:1 G5:1 B5:1 A5:1 G5:1 F5:1 E5:1 D5:1 C5:2 R:1',
-    harm: 'G7 C C C C G7 G7 C G7 C C C C G7 G7 C' },
-};
-const FUNICULI = {
-  A: { mel: 'D5:1 G5:8 G5:1 F#5:2 F#5:1 D5:2 D5:1 E5:2 E5:1 B4:3 B4:5 B4:1 A4:2 G4:1 G4:6 R:2 B4:1 A4:2 G4:1 G4:7 R:4',
-    harm: 'N:1 G G G G G G G G G D7 G G G D7 G G G G:2' },
-  B: { mel: 'B4:1 B4:8 B4:1 C#5:2 C#5:1 B4:2 B4:1 C#5:2 C#5:1 B4:3 B4:5 F#4:1 F#4:2 F#4:1 F#4:6 R:2 F#4:1 F#4:2 F#4:1 F#4:7 R:4',
-    harm: 'N:1 Bm Bm Bm F#7 Bm F#7 Bm Bm Bm F#7 Bm Bm Bm F#7 Bm Bm Bm Bm:2' },
-  C: { mel: 'D5:1 D5:8 D5:1 E5:2 E5:1 D5:2 D5:1 E5:2 E5:1 D5:3 D5:5 A4:1 A4:2 A4:1 A4:6 R:2 A4:1 A4:2 A4:1 A4:7 R:5',
-    harm: 'N:1 D D D A7 D A7 D D D A7 D D D A7 D D D D7' },
-  D: { mel: 'F#5+D5:3 E5+C5:1 R:2 F#5+D5:3 E5+C5:1 R:2 G5+E5:2 F#5+D5:1 E5+C5:2 G5+E5:1 F#5+D5:3 R:3 F#5+D5:3 E5+C5:1 R:2 F#5+D5:3 E5+C5:1 R:2 G5+E5:2 F#5+D5:1 E5+C5:2 G5+E5:1 D5+B4:2 B4+G4:1 B4+G4:2 B4+G4:1 B4:2 B4:1 B4:2 B4:1 B4+G4:2 B4+G4:1 B4+G4:2 B4+G4:1 B4:2 B4:1 B4:2 B4:1 G5+E5:6 A5:2 G5+E5:1 E5+C5:2 G5+E5:1 D5+B4:2 B4+G4:1 B4+G4:2 C5+A4:1 D5+B4:2 C5+A4:1 B4+G4:2 A4+F#4:1 G4:3 R:3',
-    harm: 'D7 D7 D7 D7 D7 D7 D7 D7 D7 D7 D7 D7 D7 D7 G G B7 B7 Em Em B7 B7 Em Em C C G G D7 D7 G G' },
-};
 const SANTA_LUCIA = {
   A: { mel: 'E5:2 E5:3 A5:1 A5:1 G#5:1 G#5:4 D5:2 D5:3 F#5:1 F#5:1 E5:1 E5:4 C#5:2 F#5:2 E5:2 E5:1 D#5:1 D5:4 D5:2 C#5:2 B4:2 F#5:2 E5:4',
     harm: 'A:6 E7:6 D:6 A:6 F#7:6 Bm:6 E7:6 A:6' },
@@ -4443,12 +4423,7 @@ const SANTA_LUCIA = {
     harm: 'A:6 Bm:6 D:6 A:6 A:6 Bm:6 E7:6 A:6' },
 };
 // form: section + who leads (m mandolin, a accordion, b both). unit: seconds per eighth note
-const TUNES = {
-  tarantella: { parts: TARANTELLA, unit: 0.158, up: 0, swing: true, form: 'Am Ab Bm Bm Ca Cb Am Ab Ba Bb Cm Cb Ab' },
-  funiculi: { parts: FUNICULI, unit: 0.166, up: 0, swing: true, form: 'Am Am Bm Ca Db Db Aa Aa Bm Cm Db Db' },
-  lucia: { parts: SANTA_LUCIA, unit: 0.33, up: -7, swing: false, form: 'Am Bm Cm Aa Bb Cb' },
-};
-const PLAYLISTS = { busy: ['tarantella', 'funiculi'], calm: ['lucia'] };
+const TUNE = { parts: SANTA_LUCIA, unit: 0.33, up: -7, form: 'Am Bm Cm Aa Bb Cb' };
 const PITCH = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 const midiOf = s => PITCH[s[0]] + (s[1] === '#' ? 1 : 0) + 12 * (Number(s.slice(-1)) + 1);
 const hzOf = m => 440 * Math.pow(2, (m - 69) / 12);
@@ -4469,18 +4444,15 @@ function arrange(tune) {
       });
       t += len;
     }
-    let h = at, step = 0;
+    let h = at, step = 0;   // one chord to a bar: bass on the first beat, accordion on the other two
     for (const tok of part.harm.split(' ')) {
-      const [name, l] = tok.split(':'), n = Number(l || 3);
-      if (name !== 'N') {
-        const root = PITCH[name[0]] + (name[1] === '#' ? 1 : 0) + tune.up, minor = /m/.test(name), seven = /7/.test(name);
-        const bass = 40 + (((root - 40) % 12) + 12) % 12, fifth = bass + 7 > 51 ? bass - 5 : bass + 7;
-        const chord = [0, minor ? 3 : 4, seven ? 10 : 7].map(i => 55 + (((root + i - 55) % 12) + 12) % 12);
-        ev.push({ t: h, k: 'bass', m: step % 2 ? fifth : bass, len: (tune.swing ? 2 : 3) * u, v: 1 });
-        for (const b of tune.swing ? [2] : [2, 4]) if (b < n) for (const m of chord) ev.push({ t: h + b * u, k: 'chord', m, len: u * (tune.swing ? 0.8 : 1.3), v: 1 });
-        if (tune.swing) { ev.push({ t: h, k: 'shake', len: 0.05, v: 1 }); if (n > 2) ev.push({ t: h + 2 * u, k: 'shake', len: 0.04, v: 0.55 }); }
-        step++;
-      }
+      const [name, l] = tok.split(':'), n = Number(l);
+      const root = PITCH[name[0]] + (name[1] === '#' ? 1 : 0) + tune.up, minor = /m/.test(name), seven = /7/.test(name);
+      const bass = 40 + (((root - 40) % 12) + 12) % 12, fifth = bass + 7 > 51 ? bass - 5 : bass + 7;
+      const chord = [0, minor ? 3 : 4, seven ? 10 : 7].map(i => 55 + (((root + i - 55) % 12) + 12) % 12);
+      ev.push({ t: h, k: 'bass', m: step % 2 ? fifth : bass, len: 3 * u, v: 1 });
+      for (const b of [2, 4]) for (const m of chord) ev.push({ t: h + b * u, k: 'chord', m, len: u * 1.3, v: 1 });
+      step++;
       h += n * u;
     }
     at = t;
@@ -4492,9 +4464,6 @@ function arrange(tune) {
 class Band {
   constructor(ctx) {
     this.ctx = ctx; this.strings = {};
-    const n = Math.floor(ctx.sampleRate * 0.1), R = rng(77);
-    this.noise = ctx.createBuffer(1, n, ctx.sampleRate);
-    const d = this.noise.getChannelData(0); for (let i = 0; i < n; i++) d[i] = R() * 2 - 1;
   }
   // a plucked string (Karplus-Strong). The mandolin has pairs of strings, tuned a hair apart.
   string(m, bass) {
@@ -4554,48 +4523,37 @@ class Band {
       else { const n = Math.floor(e.len * 0.94 / 0.078); for (let i = 0; i < n; i++) this.pluck(out, e.m, t + i * 0.078, (i ? 0.15 + 0.04 * (i % 2) : 0.28) * e.v, i === n - 1 ? 0.2 : 0.09); }
     } else if (e.k === 'reed') this.reed(out, e.m, t, e.len, 0.075 * e.v, 2400);
     else if (e.k === 'chord') this.reed(out, e.m, t, e.len, 0.026, 1500);
-    else if (e.k === 'bass') this.pluck(out, e.m, t, 0.3, e.len, true);
-    else {
-      const c = this.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
-      s.buffer = this.noise; f.type = 'highpass'; f.frequency.value = 6500;
-      g.gain.setValueAtTime(0.045 * e.v, t); g.gain.exponentialRampToValueAtTime(0.001, t + e.len + 0.03);
-      s.connect(f).connect(g).connect(out); s.start(t); s.stop(t + e.len + 0.04);
-    }
+    else this.pluck(out, e.m, t, 0.3, e.len, true);   // bass
   }
 }
 
 const MUSIC_LEVEL = 0.4;
 const Music = {
-  mood: null, live: null, band: null, scores: {}, spot: { busy: 0, calm: 0 },
+  wanted: false, live: null, band: null, score: null,
   on() { return !SAVE.muted && SAVE.music !== false; },
-  // each screen says what it wants: 'busy', 'calm', or null for silence
-  set(mood) { if (this.mood !== mood) { this.mood = mood; this.stop(); } this.refresh(); },
-  refresh() { if (!this.on() || !this.mood) this.stop(); else if (!this.live) this.start(); },
+  // each screen says whether it wants the music; it carries on without a break from one screen to the next
+  set(wanted) { this.wanted = wanted; this.refresh(); },
+  refresh() { if (!this.on() || !this.wanted) this.stop(); else if (!this.live) this.start(); },
   start() {
     // browsers only allow sound after a tap, so this waits for the first one (see below)
     if (!audio || audio.state !== 'running') return;
-    if (!this.band) this.band = new Band(audio);
+    if (!this.band) { this.band = new Band(audio); this.score = arrange(TUNE); }
     const out = audio.createGain(); out.gain.value = MUSIC_LEVEL; out.connect(audio.destination);
-    const live = this.live = { out, mood: this.mood, next: audio.currentTime + 0.5, i: 0, score: null };
+    const live = this.live = { out, at: audio.currentTime + 0.5, i: 0 };
     live.timer = setInterval(() => this.feed(live), 120);
   },
   feed(L) {
     if (audio.state !== 'running') return;
     // hand the audio clock everything due in the next second, so a slow frame never causes a gap
-    const until = audio.currentTime + 1;
-    for (let guard = 0; guard < 400; guard++) {
-      if (!L.score) {
-        const list = PLAYLISTS[L.mood], id = list[this.spot[L.mood]++ % list.length];
-        L.score = this.scores[id] || (this.scores[id] = arrange(TUNES[id])); L.i = 0; L.at = L.next;
-      }
-      const e = L.score.ev[L.i];
-      if (!e) { L.next = L.at + L.score.len + 1.6; L.score = null; if (L.next > until) { L.next = Math.max(L.next, audio.currentTime); return this.wait(L); } continue; }
-      if (L.at + e.t > until) return;
-      if (L.at + e.t >= audio.currentTime) this.band.play(e, L.at + e.t, L.out);
+    const until = audio.currentTime + 1, { ev, len } = this.score;
+    for (;;) {
+      if (L.i >= ev.length) { L.i = 0; L.at += len + 1.6; }   // a short breath, then from the top
+      const t = L.at + ev[L.i].t;
+      if (t > until) return;
+      if (t >= audio.currentTime) this.band.play(ev[L.i], t, L.out);
       L.i++;
     }
   },
-  wait(L) { clearInterval(L.timer); L.timer = setInterval(() => { if (audio.state === 'running' && L.next < audio.currentTime + 1) { clearInterval(L.timer); L.timer = setInterval(() => this.feed(L), 120); } }, 120); },
   stop() {
     const L = this.live; if (!L) return;
     this.live = null; clearInterval(L.timer);
@@ -4681,7 +4639,7 @@ function storyMusic() {
 class StoryScene extends Phaser.Scene {
   constructor() { super('story'); }
   create() {
-    Music.set(null);
+    Music.set(false);
     this.cameras.main.setBackgroundColor('#1a120c');
     this.leaving = false; this.busy = false; this.timer = null;   // the scene object is reused on replay
     this.replay = !!this.registry.get('storyReplay');
@@ -4995,7 +4953,7 @@ class MorningScene extends Phaser.Scene {
   constructor() { super('morning'); }
 
   create() {
-    Music.set('calm');
+    Music.set(true);
     if (!SAVE.chef) { this.scene.start('chef'); return; }
     this.chef = CHEFS.find(c => c.id === SAVE.chef) || CHEFS[0];
     this.day = SAVE.day || 1; this.rch = null;
@@ -5829,7 +5787,7 @@ class MorningScene extends Phaser.Scene {
 class DecorateScene extends Phaser.Scene {
   constructor() { super('decorate'); }
   create() {
-    Music.set('calm');
+    Music.set(true);
     this.cameras.main.setBackgroundColor(COL.basil);
     const c = this.add.container(0, 0);
     const R = this.R = buildRoom(this, c);
@@ -5937,7 +5895,7 @@ const growText = mins => mins < 60 ? `${mins} minutes` : `${mins / 60} hour${min
 class GardenScene extends Phaser.Scene {
   constructor() { super('garden'); }
   create() {
-    Music.set('calm');
+    Music.set(true);
     this.cameras.main.setBackgroundColor(COL.basil);
     this.add.image(0, 92, tex(this, 'garden_bg', gardenCanvas)).setOrigin(0, 0).setScale(1 / 1.5);
     const hg = this.add.graphics();

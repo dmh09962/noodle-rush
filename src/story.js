@@ -58,7 +58,7 @@ function storyMusic() {
 class StoryScene extends Phaser.Scene {
   constructor() { super('story'); }
   create() {
-    Music.set(null);
+    Music.set(false);
     this.cameras.main.setBackgroundColor('#1a120c');
     this.leaving = false; this.busy = false; this.timer = null;   // the scene object is reused on replay
     this.replay = !!this.registry.get('storyReplay');
