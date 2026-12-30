@@ -94,7 +94,6 @@ class MorningScene extends Phaser.Scene {
   constructor() { super('morning'); }
 
   create() {
-    Music.set(true);
     if (!SAVE.chef) { this.scene.start('chef'); return; }
     this.chef = CHEFS.find(c => c.id === SAVE.chef) || CHEFS[0];
     this.day = SAVE.day || 1; this.rch = null;
@@ -928,7 +927,6 @@ class MorningScene extends Phaser.Scene {
 class DecorateScene extends Phaser.Scene {
   constructor() { super('decorate'); }
   create() {
-    Music.set(true);
     this.cameras.main.setBackgroundColor(COL.basil);
     const c = this.add.container(0, 0);
     const R = this.R = buildRoom(this, c);
@@ -1036,7 +1034,6 @@ const growText = mins => mins < 60 ? `${mins} minutes` : `${mins / 60} hour${min
 class GardenScene extends Phaser.Scene {
   constructor() { super('garden'); }
   create() {
-    Music.set(true);
     this.cameras.main.setBackgroundColor(COL.basil);
     this.add.image(0, 92, tex(this, 'garden_bg', gardenCanvas)).setOrigin(0, 0).setScale(1 / 1.5);
     const hg = this.add.graphics();

@@ -626,7 +626,6 @@ class TitleScene extends Phaser.Scene {
   constructor() { super('title'); }
   preload() { if (!this.textures.exists('logo')) this.load.image('logo', window.NOODLE_LOGO); }
   create() {
-    Music.set(true);
     if (window.NR_READY) window.NR_READY();
     this.menu = null;
     this.cameras.main.setBackgroundColor(COL.basil);
@@ -691,7 +690,6 @@ class TitleScene extends Phaser.Scene {
 class ChefScene extends Phaser.Scene {
   constructor() { super('chef'); }
   create() {
-    Music.set(true);
     this.cameras.main.setBackgroundColor(COL.basil);
     this.add.text(W / 2, 46, 'Choose your chef', { fontFamily: FD, fontSize: '44px', fontStyle: '800', color: '#f6c453' }).setOrigin(0.5);
     this.add.text(W / 2, 88, 'Pick who runs the shop. You can change hair, hats and outfits in the morning shop.', { fontFamily: FB, fontSize: '18px', fontStyle: '700', color: '#cfe3c9' }).setOrigin(0.5);
@@ -742,7 +740,6 @@ class GameScene extends Phaser.Scene {
   constructor() { super('game'); }
 
   create() {
-    Music.set(true);
     this.overlays = 0;
     this.daily = !!this.registry.get('daily'); this.registry.set('daily', false);
     this.dailyDate = todayKey();

@@ -22,43 +22,9 @@ function keyCanvas() {
   return c;
 }
 
-// A gentle waltz that plays under the story. Returns a stop function.
-function storyMusic() {
-  if (SAVE.muted) return () => {};
-  try {
-    if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
-    if (audio.state === 'suspended') audio.resume();
-    const out = audio.createGain(); out.gain.value = 0.9; out.connect(audio.destination);
-    const hz = m => 440 * Math.pow(2, (m - 69) / 12), beat = 0.6;
-    const tune = [[76, 2], [74, 1], [72, 2], [67, 1], [69, 1], [72, 1], [77, 1], [76, 3],
-      [74, 2], [72, 1], [71, 2], [67, 1], [69, 1], [71, 1], [74, 1], [72, 3],
-      [76, 2], [77, 1], [79, 2], [76, 1], [77, 1], [76, 1], [74, 1], [72, 2], [69, 1],
-      [67, 1], [72, 1], [76, 1], [74, 2], [71, 1], [72, 3], [0, 3]];
-    const chords = [48, 48, 53, 48, 43, 43, 43, 48, 48, 48, 53, 45, 48, 43, 48, 48];
-    const note = (m, t, d, vol, type) => {
-      const o = audio.createOscillator(), g = audio.createGain();
-      o.type = type; o.frequency.value = hz(m);
-      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-      o.connect(g).connect(out); o.start(t); o.stop(t + d + 0.05);
-    };
-    const t0 = audio.currentTime + 0.15, loopLen = 16 * 3 * beat;
-    for (let loop = 0; loop < 2; loop++) {
-      let t = t0 + loop * loopLen;
-      for (const [m, b] of tune) { if (m) note(m, t, b * beat * 0.95, 0.05, 'triangle'); t += b * beat; }
-      chords.forEach((r, i) => {
-        const bt = t0 + loop * loopLen + i * 3 * beat, third = [48, 53].includes(r) ? 4 : r === 45 ? 3 : 4;
-        note(r, bt, beat * 0.9, 0.05, 'sine');
-        for (const k of [1, 2]) { note(r + 12 + third, bt + k * beat, beat * 0.5, 0.018, 'triangle'); note(r + 19, bt + k * beat, beat * 0.5, 0.018, 'triangle'); }
-      });
-    }
-    return () => { try { out.gain.setTargetAtTime(0.0001, audio.currentTime, 0.25); setTimeout(() => out.disconnect(), 1500); } catch (e) {} };
-  } catch (e) { return () => {}; }
-}
-
 class StoryScene extends Phaser.Scene {
   constructor() { super('story'); }
   create() {
-    Music.set(false);
     this.cameras.main.setBackgroundColor('#1a120c');
     this.leaving = false; this.busy = false; this.timer = null;   // the scene object is reused on replay
     this.replay = !!this.registry.get('storyReplay');
@@ -88,8 +54,6 @@ class StoryScene extends Phaser.Scene {
     skip.on('pointerdown', (p, x, y, e) => { e.stopPropagation(); sfx('click'); this.finish(); });
     this.skipBtn = skip;
     this.input.on('pointerdown', () => { if (this.shot < 5 && this.time.now - this.shotAt > 600) this.next(); });
-    this.stopMusic = storyMusic();
-    this.events.once('shutdown', () => this.stopMusic());
     this.shot = -1;
     this.next();
   }
